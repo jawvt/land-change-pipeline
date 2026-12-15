@@ -1,0 +1,18 @@
+{
+  "before": "examples/leeville_1990.tif",
+  "after": "examples/leeville_2025.tif",
+  "aligned_by": "coordinates",
+  "crs": "EPSG:32615",
+  "grid_rows_cols": [
+    569,
+    565
+  ],
+  "bands_compared": "RGB",
+  "method": "change vector analysis on stretched, brightness-matched bands",
+  "threshold": 0.2837,
+  "threshold_source": "automatic (Otsu)",
+  "changed_percent": 27.76,
+  "changed_area_km2": 80.313,
+  "pixels_compared_percent": 100.0,
+  "notes": []
+}

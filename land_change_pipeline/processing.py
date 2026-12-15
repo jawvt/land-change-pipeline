@@ -65,3 +65,56 @@ def transition_areas_km2(before, after, pixel_size_m, threshold=0.0):
         "water_to_land_km2": float(np.sum(valid & water_before & ~water_after) * pixel_km2),
         "valid_area_km2": float(np.sum(valid) * pixel_km2),
     }
+
+
+# --- Generic two-image comparison (any RGB or single-band imagery) ------------
+# Arrays below are (bands, rows, cols) float arrays; `valid` is a (rows, cols)
+# boolean mask of pixels that hold data in both images.
+
+
+def stretch(bands, valid, low=2, high=98):
+    """Scale each band to 0-1 using its own 2nd-98th percentile range.
+
+    Puts images from different sources (8-bit photos, 16-bit satellite DNs,
+    reflectance) on the same footing.
+    """
+    out = np.zeros(bands.shape, dtype="float32")
+    for i, band in enumerate(bands):
+        lo, hi = np.percentile(band[valid], [low, high])
+        out[i] = np.clip((band - lo) / (hi - lo if hi > lo else 1.0), 0, 1)
+    return out
+
+
+def match_to(source, reference, valid):
+    """Shift and scale each source band so its mean and spread match the reference.
+
+    Removes whole-image differences (exposure, haze, sun angle) so that only
+    local differences count as change.
+    """
+    out = np.zeros(source.shape, dtype="float32")
+    for i in range(source.shape[0]):
+        s, r = source[i][valid], reference[i][valid]
+        out[i] = (source[i] - s.mean()) / (s.std() or 1.0) * r.std() + r.mean()
+    return out
+
+
+def change_magnitude(before, after):
+    """Change vector analysis: per-pixel distance between the two images' band
+    values, divided by sqrt(number of bands) so it stays on a ~0-1 scale."""
+    return np.sqrt(((after - before) ** 2).sum(axis=0) / before.shape[0]).astype("float32")
+
+
+def otsu_threshold(values, bins=256):
+    """Otsu's automatic threshold: the cut that best separates the values into
+    two groups (here: 'unchanged' and 'changed'). NaNs are ignored."""
+    v = np.asarray(values)
+    v = v[np.isfinite(v)]
+    hist, edges = np.histogram(v, bins=bins)
+    centers = (edges[:-1] + edges[1:]) / 2
+    w0 = np.cumsum(hist)  # pixels at or below each cut
+    w1 = w0[-1] - w0  # pixels above it
+    m0 = np.cumsum(hist * centers)
+    mean0 = m0 / np.where(w0 == 0, 1, w0)
+    mean1 = (m0[-1] - m0) / np.where(w1 == 0, 1, w1)
+    between_class_variance = w0 * w1 * (mean0 - mean1) ** 2
+    return float(edges[1:][np.argmax(between_class_variance)])

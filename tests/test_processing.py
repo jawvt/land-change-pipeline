@@ -2,10 +2,14 @@ import numpy as np
 import pytest
 
 from land_change_pipeline.processing import (
+    change_magnitude,
     clear_mask,
     difference,
+    match_to,
     mndwi,
+    otsu_threshold,
     scale_reflectance,
+    stretch,
     transition_areas_km2,
 )
 
@@ -68,3 +72,40 @@ def test_transition_areas_counts_only_valid_class_changes():
     assert areas["land_to_water_km2"] == pytest.approx(1 * px)
     assert areas["water_to_land_km2"] == pytest.approx(1 * px)
     assert areas["valid_area_km2"] == pytest.approx(4 * px)
+
+
+# --- Generic two-image comparison ---------------------------------------------
+
+
+def test_stretch_maps_percentile_range_to_0_1():
+    band = np.arange(101, dtype="float32").reshape(1, 1, 101)  # values 0..100
+    valid = np.ones((1, 101), bool)
+    out = stretch(band, valid)
+    assert out.min() == 0 and out.max() == 1
+    assert out[0, 0, 50] == pytest.approx(0.5, abs=0.01)
+
+
+def test_match_to_equalises_mean_and_spread():
+    rng = np.random.default_rng(0)
+    ref = rng.normal(0.5, 0.1, (2, 20, 20))
+    src = ref * 2 + 0.3  # same pattern, different exposure
+    valid = np.ones((20, 20), bool)
+    out = match_to(src, ref, valid)
+    assert np.allclose(out, ref, atol=1e-5)  # exposure difference removed entirely
+
+
+def test_change_magnitude_zero_when_identical_and_scaled_by_bands():
+    before = np.zeros((3, 2, 2), "float32")
+    assert change_magnitude(before, before).max() == 0
+    after = before.copy()
+    after[:, 0, 0] = 0.5  # every band moved by 0.5 at one pixel
+    mag = change_magnitude(before, after)
+    assert mag[0, 0] == pytest.approx(0.5)
+    assert mag[1, 1] == 0
+
+
+def test_otsu_threshold_splits_two_groups():
+    rng = np.random.default_rng(1)
+    low, high = rng.normal(0.1, 0.02, 900), rng.normal(0.6, 0.05, 100)
+    t = otsu_threshold(np.concatenate([low, high, [np.nan]]))
+    assert low.max() <= t < high.min()  # every pixel lands in its own group

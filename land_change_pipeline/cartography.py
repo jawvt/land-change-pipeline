@@ -17,8 +17,11 @@ from matplotlib.patches import Polygon, Rectangle
 from odc.geo.geom import point
 
 # STIXGeneral (a Times-like serif) ships with matplotlib, so the look is the
-# same on every machine, including CI.
-plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix"})
+# same on every machine, including CI. Hinting is off because haloed text is
+# drawn as outlines: with hinting, measured and drawn widths differ and
+# right-aligned lines (the credits) end up ragged.
+plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix",
+                     "text.hinting": "no_hinting", "text.hinting_factor": 1})
 
 INK = "#1f1f1f"
 GREY_TEXT = "#6e6e6e"
@@ -291,6 +294,10 @@ def north_arrow(ax, x, y, size=0.045):
             fontsize=15, fontweight="bold", color=INK, path_effects=HALO, zorder=7)
 
 
-def credits(ax, lines, x=0.985, y=0.012):
-    ax.text(x, y, "\n".join(lines), transform=ax.transAxes, ha="right", va="bottom",
-            fontsize=8.5, color=INK, linespacing=1.3, path_effects=HALO, zorder=7)
+def credits(ax, lines, x=0.985, y=0.012, fontsize=8.5):
+    """Source/credit lines, each drawn separately and anchored at the same right
+    edge (a single multi-line Text lets glyph metrics nudge line ends apart)."""
+    line_h = fontsize * 1.3 / (ax.bbox.height * 72 / ax.figure.dpi)  # one line, in axes units
+    for i, line in enumerate(reversed(lines)):
+        ax.text(x, y + i * line_h, line, transform=ax.transAxes, ha="right", va="bottom",
+                fontsize=fontsize, color=INK, path_effects=HALO, zorder=7)

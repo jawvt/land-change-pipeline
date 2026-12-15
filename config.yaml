@@ -43,7 +43,7 @@ labels:
 map:
   title: Land Change Analysis
   change_limit: 1.0 # fixed ±ΔMNDWI colour range, so maps from different runs compare
-  author: jawvt
+  author: Alex Wood
   date: December 2026
   locator: # inset outline; regenerate with scripts/fetch_locator.py
     file: land_change_pipeline/assets/louisiana_parishes.geojson

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local editor / agent settings
+.claude/
+.DS_Store
+
+# Raw or large rasters (keep the PNGs and summary.json in outputs/)
+data/
+*.tif
+*.tiff
+*.sid
+*.zip

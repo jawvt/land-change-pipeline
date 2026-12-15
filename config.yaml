@@ -1,0 +1,38 @@
+# Land change pipeline: example configuration for Leeville, Louisiana.
+# Copy this file and change bbox/marker/dates to run it somewhere else.
+
+name: Leeville, Louisiana
+
+# Area of interest: [lon_min, lat_min, lon_max, lat_max] in WGS84 degrees.
+bbox: [-90.30, 29.17, -90.13, 29.32]
+
+# Output grid. EPSG:32615 = UTM zone 15N, the native projection of Landsat path/row 022/040.
+crs: EPSG:32615
+resolution: 30 # metres
+
+# Scene selection (ignored for a period whose scene_id is pinned).
+max_cloud_cover: 20 # whole-scene cloud %, a cheap pre-filter
+min_clear_fraction: 0.98 # share of AOI pixels that must be cloud/shadow/fill-free
+months: [10, 11, 12, 1, 2, 3] # same season for both dates (cool, clear months)
+
+before:
+  datetime: 1990-01-01/1990-12-31
+  platforms: [landsat-5]
+  # Pinned for identical reruns. Set to null to search the window again.
+  scene_id: LT05_L2SP_022040_19901117_02_T1
+
+after:
+  datetime: 2022-01-01/2025-12-31
+  platforms: [landsat-8, landsat-9] # Landsat 7 excluded (scan-line gaps since 2003)
+  scene_id: LC08_L2SP_022040_20251219_02_T1
+
+# MNDWI above this value counts as water when estimating area changes.
+water_threshold: 0.0
+
+# Optional point to label on the maps.
+marker:
+  name: Leeville
+  lon: -90.2111
+  lat: 29.2483
+
+output_dir: outputs

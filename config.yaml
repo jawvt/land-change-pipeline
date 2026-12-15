@@ -29,10 +29,25 @@ after:
 # MNDWI above this value counts as water when estimating area changes.
 water_threshold: 0.0
 
-# Optional point to label on the maps.
-marker:
-  name: Leeville
-  lon: -90.2111
-  lat: 29.2483
+# Places to label. kind: town (dot + name) or water (blue italic name).
+# Coordinates from OpenStreetMap (Nominatim); labels outside the map frame are skipped.
+labels:
+  - {name: Leeville, kind: town, side: left, lon: -90.2108, lat: 29.2505}
+  - {name: Golden Meadow, kind: town, lon: -90.2601, lat: 29.3791}
+  - {name: Port Fourchon, kind: town, lon: -90.1892, lat: 29.1232}
+  - {name: Lake Jesse, kind: water, lon: -90.1904, lat: 29.2536}
+  - {name: Little Lake, kind: water, lon: -90.2679, lat: 29.2427}
+  - {name: Lake Laurier, kind: water, lon: -90.1218, lat: 29.1885}
+
+# Map sheet layout and credits.
+map:
+  title: Land Turning to Water
+  change_limit: 1.0 # fixed ±ΔMNDWI colour range, so maps from different runs compare
+  author: jawvt
+  date: December 2026
+  locator: # inset outline; regenerate with scripts/fetch_locator.py
+    file: land_change_pipeline/assets/louisiana_parishes.geojson
+    name_field: BASENAME
+    highlight: Lafourche
 
 output_dir: outputs

@@ -1,6 +1,5 @@
 """Find and load Landsat Collection 2 Level-2 scenes from Microsoft Planetary Computer."""
 
-import numpy as np
 import odc.stac
 import planetary_computer
 import pystac_client
@@ -18,16 +17,20 @@ def open_catalog():
     return pystac_client.Client.open(STAC_URL, modifier=planetary_computer.sign_inplace)
 
 
-def load(items, bbox, crs, resolution):
-    """Load items onto one shared grid clipped to bbox (lon/lat, WGS84).
+def load(items, crs, resolution, bbox=None, x=None, y=None, bands=BANDS):
+    """Load items onto one shared grid, clipped either to bbox (lon/lat, WGS84)
+    or to x/y ranges in the output CRS.
 
     anchor="center" puts pixel centres on multiples of the resolution, which is
-    the native Landsat grid, so both dates line up without resampling.
+    the native Landsat grid, so both dates (and any two extents) line up
+    without resampling.
     """
     return odc.stac.load(
         items,
-        bands=BANDS,
+        bands=bands,
         bbox=bbox,
+        x=x,
+        y=y,
         crs=crs,
         resolution=resolution,
         anchor="center",
@@ -73,7 +76,3 @@ def pick_scene(catalog, cfg, period):
             return item
     raise RuntimeError(f"No {period} scene meets the criteria; loosen the config.")
 
-
-def true_color(ds, time_index):
-    """Stack red/green/blue for one time slice as an (y, x, 3) uint16 array."""
-    return np.dstack([ds[b].isel(time=time_index).values for b in ("red", "green", "blue")])

@@ -8,7 +8,7 @@ import numpy as np
 import xarray as xr
 import yaml
 
-from . import plots
+from . import cartography, plots
 from .processing import clear_mask, difference, mndwi, scale_reflectance, transition_areas_km2
 from .search import load, open_catalog, pick_scene
 
@@ -25,14 +25,17 @@ def masked_mndwi(ds, t):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="config.yaml")
-    cfg = yaml.safe_load(Path(parser.parse_args().config).read_text())
-    out = Path(cfg["output_dir"])
+    config_path = Path(parser.parse_args().config)
+    cfg = yaml.safe_load(config_path.read_text())
+    # Paths in the config are relative to the config file.
+    cfg["map"]["locator"]["file"] = config_path.parent / cfg["map"]["locator"]["file"]
+    out = config_path.parent / cfg["output_dir"]
     out.mkdir(parents=True, exist_ok=True)
 
     # 1. Choose scenes (pinned IDs win) and load both onto one 30 m grid.
     catalog = open_catalog()
     items = [pick_scene(catalog, cfg, period) for period in ("before", "after")]
-    ds = load(items, cfg["bbox"], cfg["crs"], cfg["resolution"])
+    ds = load(items, cfg["crs"], cfg["resolution"], bbox=cfg["bbox"])
     # odc.stac sorts slices by time, so make sure index 0 really is the "before" scene.
     assert ds.time[0] < ds.time[1], "before scene must be older than after scene"
     dates = [it.datetime.date().isoformat() for it in items]
@@ -48,8 +51,6 @@ def main():
     da = xr.DataArray(diff, coords={"y": ds.y, "x": ds.x}, dims=("y", "x"),
                       attrs={"nodata": np.nan}).odc.assign_crs(cfg["crs"])
     da.odc.write_cog(out / "change.tif", overwrite=True)
-    plots.change_heatmap(diff, ds, cfg, dates, out / "change_heatmap.png")
-    plots.before_after(ds, cfg, dates, platforms, out / "before_after.png")
 
     summary = {
         "name": cfg["name"],
@@ -70,6 +71,14 @@ def main():
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
+
+    # 4. Maps. Context imagery covers a larger frame around the analysis area
+    #    (display only; it is not part of any number above).
+    left, right, bottom, top = cartography.frame_extent(plots.map_extent(ds))
+    ctx = load(items, cfg["crs"], cfg["resolution"], x=(left, right), y=(bottom, top),
+               bands=["red", "green", "blue"])
+    plots.change_map(diff, ds, ctx, cfg, summary, out / "change_heatmap.png")
+    plots.before_after(ds, ctx, cfg, summary, out / "before_after.png")
 
 
 if __name__ == "__main__":

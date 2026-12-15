@@ -22,14 +22,14 @@ A run takes under a minute (it streams only the small area of interest) and writ
 
 | File | What it is |
 |---|---|
-| `change_heatmap.png` | ΔMNDWI (after − before). Teal = wetter, brown = drier, grey = masked |
-| `before_after.png` | True-color images of both dates for context |
+| `change_heatmap.png` | Map sheet of ΔMNDWI (after − before). Teal = wetter, brown = drier, dark grey = no data |
+| `before_after.png` | Map sheet of true-color images of both dates, for context |
 | `change.tif` | The ΔMNDWI raster as a Cloud-Optimized GeoTIFF (UTM 15N), opens in QGIS. Not committed |
 | `summary.json` | Scene IDs, dates, bounding box, water fractions and area estimates |
 
 **Reproducibility:** the exact scene IDs are pinned in `config.yaml`, so reruns read the same pixels. To pick scenes again, set `scene_id: null`. The pipeline will then search the date window and choose the least-cloudy scene in the chosen months whose area of interest is at least 98% clear. Direct dependencies are pinned in `requirements.txt`.
 
-**Another place:** copy `config.yaml`, change `bbox`, `marker`, the date windows and the `crs` (the UTM zone for your area), and run with `--config your.yaml`.
+**Another place:** copy `config.yaml` and change `bbox`, the date windows, the `crs` (the UTM zone for your area), the `labels` and the `map` section. For a new state's locator inset, run `python scripts/fetch_locator.py <state FIPS> <out.geojson>`. Then run with `--config your.yaml`.
 
 ## How it works
 
@@ -41,6 +41,17 @@ A run takes under a minute (it streams only the small area of interest) and writ
 6. **Area estimate.** Count pixels that went from MNDWI ≤ 0 to > 0 (land→water) and the reverse, × 900 m².
 
 The scale/offset, band names and QA bit positions were checked against the live STAC metadata (`raster:bands` and `classification:bitfields`), not copied from memory. The pure functions are in [`processing.py`](land_change_pipeline/processing.py) and tested in [`tests/`](tests/).
+
+## Map design
+
+The two PNGs are laid out like a printed reference-map sheet, so they read on their own outside this README:
+
+- **Featured area and context.** The analysis area is shown in full (heatmap or full color) with a dark outline. A frame around it shows the surrounding Landsat imagery, desaturated and lightened so it stays in the background. The context is for display only; no number comes from it.
+- **Title block**, a **locator inset** (Louisiana parishes, with Lafourche in red and the map frame boxed), a **framed legend**, a **north arrow**, **segmented scale bars** (km and miles) and a **credits block** (author, data sources, scene IDs, projection).
+- **Alphanumeric reference grid** (A–H, 1–12) on the frame border. A **locator table** gives each labelled place's grid cell, and a **change table** gives the area totals in km² and mi².
+- **Labels.** Towns are a dot with a serif label, and water bodies are blue italic. A label that would fall under the title, legend or other furniture is skipped on that sheet, so it appears only where there's room.
+- **Colour.** The heatmap uses ColorBrewer `BrBG`, a diverging ramp centred on 0 that is safe for colour-blind readers. The range is fixed at ±1.0 (`map.change_limit`), not stretched to the data, so maps from different runs or places compare directly. No-data is a separate grey with its own legend entry.
+- **Typography.** STIXGeneral, a Times-like serif that ships with matplotlib, so the sheets render the same on any machine.
 
 ## Limitations
 
@@ -55,16 +66,21 @@ The scale/offset, band names and QA bit positions were checked against the live 
 
 - Landsat 5 TM and Landsat 8/9 OLI Collection 2 Level-2 data courtesy of the **U.S. Geological Survey**.
 - Data access via the **Microsoft Planetary Computer** STAC API (`landsat-c2-l2`).
+- Parish outlines for the locator inset: **U.S. Census Bureau** TIGERweb (public domain), saved in `land_change_pipeline/assets/` by `scripts/fetch_locator.py`.
+- Place-label coordinates: © **OpenStreetMap** contributors (looked up with Nominatim and stored in `config.yaml`).
 
 ## Repo layout
 
 ```
-config.yaml                    all settings (bbox, dates, pinned scenes, thresholds)
+config.yaml                    all settings (bbox, dates, pinned scenes, labels, map text)
 land_change_pipeline/
   __main__.py                  entry point: runs the whole pipeline
   search.py                    STAC search, scene choice, loading onto one grid
   processing.py                pure functions: scaling, QA mask, MNDWI, difference, areas
-  plots.py                     heatmap and before/after figures
+  plots.py                     the two map sheets (layout)
+  cartography.py               map furniture: grid, inset, legend, tables, scale bars, labels
+  assets/                      locator-inset outlines (GeoJSON)
+scripts/fetch_locator.py       one-off download of the inset outlines
 tests/test_processing.py       unit tests on tiny synthetic arrays
 docs/MOTIVATION.md             why this project exists
 ```

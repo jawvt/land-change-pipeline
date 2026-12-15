@@ -4,8 +4,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Local editor / agent settings
-.claude/
+# Local editor settings
 .DS_Store
 
 # Raw or large rasters (keep the PNGs and summary.json in outputs/)

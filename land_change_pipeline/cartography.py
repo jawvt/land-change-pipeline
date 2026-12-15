@@ -264,21 +264,19 @@ def table(fig, rect, col_labels, rows, col_widths, fontsize=10):
     return tax
 
 
-def scale_bars(ax, x, y, frame_h):
-    """Alternating black/white segmented bars in kilometres and miles.
-    (x, y) is the lower-left of the km bar in projected metres."""
+def scale_bar(ax, x, y, frame_h, miles=5):
+    """Alternating black/white segmented bar, one segment per mile, labelled
+    0..miles above and "Miles" below. (x, y) is its lower-left in projected metres."""
     h = 0.006 * frame_h
-    for (length, nseg, unit_m, unit), yy in (((5, 5, 1000, "Kilometers"), y + 3.2 * h),
-                                              ((3, 3, METRES_PER_MILE, "Miles"), y - 2.4 * h)):
-        seg = length / nseg * unit_m
-        for i in range(nseg):
-            ax.add_patch(Rectangle((x + i * seg, yy), seg, h, facecolor=INK if i % 2 == 0 else "white",
-                                   edgecolor=INK, lw=0.8, zorder=7))
-        for i in range(nseg + 1):
-            ax.text(x + i * seg, yy + 1.4 * h, f"{i * length // nseg}", ha="center", va="bottom",
-                    fontsize=10, color=INK, path_effects=HALO, zorder=7)
-        ax.text(x + length * unit_m + 0.6 * seg / 2, yy + h / 2, unit, ha="left", va="center",
+    seg = METRES_PER_MILE
+    for i in range(miles):
+        ax.add_patch(Rectangle((x + i * seg, y), seg, h, facecolor=INK if i % 2 == 0 else "white",
+                               edgecolor=INK, lw=0.8, zorder=7))
+    for i in range(miles + 1):
+        ax.text(x + i * seg, y + 1.4 * h, str(i), ha="center", va="bottom",
                 fontsize=10.5, color=INK, path_effects=HALO, zorder=7)
+    ax.text(x + miles * seg / 2, y - 0.8 * h, "Miles", ha="center", va="top",
+            fontsize=11, color=INK, path_effects=HALO, zorder=7)
 
 
 def north_arrow(ax, x, y, size=0.045):

@@ -136,8 +136,8 @@ def change_map(diff, aoi_ds, ctx, cfg, summary, path):
                 [0.56, 0.22, 0.22], fontsize=9.5)
 
     frame_w, frame_h = frame[1] - frame[0], frame[3] - frame[2]
-    carto.north_arrow(ax, 0.79, 0.165)
-    carto.scale_bars(ax, frame[0] + 0.62 * frame_w, frame[2] + 0.095 * frame_h, frame_h)
+    carto.north_arrow(ax, 0.765, 0.15)
+    carto.scale_bar(ax, frame[0] + 0.585 * frame_w, frame[2] + 0.105 * frame_h, frame_h)
     carto.credits(ax, _credits(cfg, s))
     carto.neatline(fig, [ax])
     fig.savefig(path, dpi=150)
@@ -185,7 +185,7 @@ def before_after(aoi_ds, ctx, cfg, summary, path):
                               ("water", "Water bodies", {})])
     frame_w, frame_h = frame[1] - frame[0], frame[3] - frame[2]
     carto.north_arrow(axes[1], 0.13, 0.15)
-    carto.scale_bars(axes[1], frame[0] + 0.25 * frame_w, frame[2] + 0.14 * frame_h, frame_h)
+    carto.scale_bar(axes[1], frame[0] + 0.25 * frame_w, frame[2] + 0.14 * frame_h, frame_h)
     carto.credits(axes[1], _credits(cfg, s))
 
     # Neatline around the whole sheet, header included.

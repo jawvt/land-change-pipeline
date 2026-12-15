@@ -41,7 +41,7 @@ labels:
 
 # Map sheet layout and credits.
 map:
-  title: Land Turning to Water
+  title: Land Change Analysis
   change_limit: 1.0 # fixed ±ΔMNDWI colour range, so maps from different runs compare
   author: jawvt
   date: December 2026

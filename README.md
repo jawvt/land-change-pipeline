@@ -47,7 +47,7 @@ The scale/offset, band names and QA bit positions were checked against the live 
 The two PNGs are laid out like a printed reference-map sheet, so they read on their own outside this README:
 
 - **Featured area and context.** The analysis area is shown in full (heatmap or full color) with a dark outline. A frame around it shows the surrounding Landsat imagery, desaturated and lightened so it stays in the background. The context is for display only; no number comes from it.
-- **Title block**, a **locator inset** (Louisiana parishes, with Lafourche in red and the map frame boxed), a **framed legend**, a **north arrow**, **segmented scale bars** (km and miles) and a **credits block** (author, data sources, scene IDs, projection).
+- **Title block**, a **locator inset** (Louisiana parishes, with Lafourche in red and the map frame boxed), a **framed legend**, a **north arrow**, a **segmented scale bar** (0–5 miles) and a **credits block** (author, data sources, scene IDs, projection).
 - **Alphanumeric reference grid** (A–H, 1–12) on the frame border. A **locator table** gives each labelled place's grid cell, and a **change table** gives the area totals in km² and mi².
 - **Labels.** Towns are a dot with a serif label, and water bodies are blue italic. A label that would fall under the title, legend or other furniture is skipped on that sheet, so it appears only where there's room.
 - **Colour.** The heatmap uses ColorBrewer `BrBG`, a diverging ramp centred on 0 that is safe for colour-blind readers. The range is fixed at ±1.0 (`map.change_limit`), not stretched to the data, so maps from different runs or places compare directly. No-data is a separate grey with its own legend entry.

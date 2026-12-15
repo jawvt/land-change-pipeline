@@ -21,7 +21,7 @@ The study area is a box about 11 miles on a side (288 square kilometers, or 111 
 | Before | November 17, 1990 | Landsat 5 |
 | After | December 19, 2025 | Landsat 8 |
 
-To measure water, I used the Modified Normalized Difference Water Index (MNDWI). It compares how much green light and shortwave infrared light each spot reflects. Water reflects some green light but almost no shortwave infrared, so water scores above zero and land scores below zero. I calculated the index for both dates and subtracted the 1990 value from the 2025 value. A positive result means a spot got wetter. A negative result means it got drier. Clouds, cloud shadows and missing pixels were removed using the quality band that comes with each Landsat image.
+To measure water, I used the Modified Normalized Difference Water Index (MNDWI). It compares how much green light and shortwave infrared light each spot reflects. Water reflects some green light but almost no shortwave infrared, so water scores above zero and land scores below zero. I calculated the index for both dates and subtracted the 1990 value from the 2025 value. A positive result means a spot was more water than before. A negative result means it got drier. Clouds, cloud shadows and missing pixels were removed using the quality band that comes with each Landsat image.
 
 ## Findings
 

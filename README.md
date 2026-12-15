@@ -2,7 +2,9 @@
 
 [![tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
 
-Map where two images of the same place differ. There are two ways to use it:
+Map where two images of the same place differ. **Read the [project report](docs/REPORT.md)** for the background and findings around Leeville, Louisiana.
+
+There are two ways to use it:
 
 1. **Compare two images you already have** (GeoTIFF, JPG, PNG, ...): one command gives you a change heatmap, a GeoTIFF you can open in QGIS, and a summary.
 2. **The Leeville, Louisiana case study:** it downloads free Landsat imagery from 1990 and 2025 and maps where land became water.
@@ -136,7 +138,7 @@ scripts/fetch_locator.py       one-off download of the inset outlines
 scripts/make_examples.py       writes the sample images in examples/
 examples/                      Leeville 1990 and 2025 true-color GeoTIFFs to try compare on
 tests/                         unit tests on tiny synthetic arrays and files
-docs/MOTIVATION.md             why this project exists
+docs/REPORT.md                 the write-up: background, findings, limits
 ```
 
 ## License
